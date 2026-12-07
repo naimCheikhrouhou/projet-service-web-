@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PharmaSim – Gestion de parapharmacie</title>
+<style>
+  :root {
+    --main:#0aa6a6; --main-d:#087f84; --ink:#12343b; --soft:#e6f6f6; --coral:#ff6b57;
+    --bg:#f5f8fa; --card:#fff; --bd:#e3eaee; --mut:#6b7f88; --ok:#1f9d63;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 "Segoe UI",system-ui,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  a { color:inherit; }
+
+  /* barre d'annonce */
+  .top { background:var(--ink); color:#fff; text-align:center; font-size:13px; padding:7px 12px; letter-spacing:.02em; }
+  .top b { color:#7fe3e0; }
+
+  /* en-tête */
+  header { background:#fff; border-bottom:1px solid var(--bd); }
+  .head { max-width:1200px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:24px; }
+  .logo { display:flex; align-items:center; gap:10px; font-size:24px; font-weight:800; color:var(--main-d); text-decoration:none; white-space:nowrap; }
+  .logo span.ic { background:var(--main); color:#fff; width:40px; height:40px; border-radius:12px; display:grid; place-items:center; font-size:22px; }
+  .search { flex:1; position:relative; max-width:640px; }
+  .search input { width:100%; padding:12px 16px 12px 42px; border:2px solid var(--soft); background:var(--bg); border-radius:30px; font:inherit; outline:none; transition:.15s; }
+  .search input:focus { border-color:var(--main); background:#fff; }
+  .search::before { content:"🔍"; position:absolute; left:15px; top:50%; transform:translateY(-50%); font-size:15px; }
+  .pill { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--mut); white-space:nowrap; }
+  .dot { width:10px; height:10px; border-radius:50%; background:#c4cdd2; }
+  .dot.up { background:var(--ok); box-shadow:0 0 0 4px #1f9d6322; } .dot.down { background:var(--coral); }
+
+  /* menu */
+  nav { background:var(--main); }
+  .menu { max-width:1200px; margin:0 auto; padding:0 20px; display:flex; gap:4px; }
+  .menu button { background:none; border:0; color:#fff; padding:14px 22px; font:inherit; font-weight:700; letter-spacing:.04em; text-transform:uppercase; font-size:13px; cursor:pointer; border-bottom:4px solid transparent; }
+  .menu button:hover { background:#ffffff1f; }
+  .menu button.on { background:#ffffff26; border-bottom-color:#fff; }
+  .menu button:disabled { opacity:.55; cursor:not-allowed; background:none; }
+  .menu em { font-style:normal; background:var(--coral); font-size:10px; padding:2px 7px; border-radius:10px; margin-left:6px; }
+
+  main { max-width:1200px; margin:0 auto; padding:22px 20px 40px; }
+
+  /* bandeau */
+  .hero { background:linear-gradient(120deg,var(--main) 0%,#12c2b8 55%,#7fe3d0 100%); color:#fff; border-radius:18px; padding:26px 30px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:20px; position:relative; overflow:hidden; }
+  .hero::after { content:"💊"; position:absolute; right:150px; top:-20px; font-size:150px; opacity:.13; transform:rotate(-18deg); }
+  .hero h1 { margin:0 0 4px; font-size:28px; } .hero p { margin:0; opacity:.92; }
+
+  .btn { border:0; background:var(--main); color:#fff; padding:10px 20px; border-radius:30px; font:inherit; font-weight:700; cursor:pointer; transition:.15s; }
+  .btn:hover { background:var(--main-d); transform:translateY(-1px); }
+  .btn.white { background:#fff; color:var(--main-d); } .btn.white:hover { background:var(--soft); }
+  .btn.sm { padding:6px 14px; font-size:13px; }
+  .btn.ghost { background:#fff; color:var(--main-d); border:1.5px solid var(--main); } .btn.ghost:hover { background:var(--soft); }
+  .btn.danger { color:var(--coral); border-color:var(--coral); } .btn.danger:hover { background:#fff0ee; }
+
+  /* stats */
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:24px; }
+  .stat { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:14px; cursor:pointer; transition:.15s; }
+  .stat:hover { border-color:var(--main); transform:translateY(-2px); box-shadow:0 6px 18px #0aa6a61f; }
+  .stat .i { width:46px; height:46px; border-radius:50%; background:var(--soft); display:grid; place-items:center; font-size:22px; }
+  .stat b { display:block; font-size:22px; line-height:1.1; } .stat small { color:var(--mut); }
+
+  .title { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .title h2 { margin:0; font-size:20px; } .title h2::after { content:""; display:block; width:46px; height:4px; background:var(--coral); border-radius:3px; margin-top:6px; }
+  .count { color:var(--mut); font-size:14px; }
+
+  /* cartes */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--bd); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; transition:.18s; }
+  .card:hover { box-shadow:0 10px 28px #12343b1a; transform:translateY(-3px); border-color:#bfe6e6; }
+  .thumb { height:130px; background:linear-gradient(135deg,var(--soft),#fff); display:grid; place-items:center; font-size:56px; position:relative; }
+  .badge { position:absolute; top:10px; left:10px; font-size:11px; font-weight:800; padding:3px 9px; border-radius:12px; background:var(--coral); color:#fff; letter-spacing:.03em; }
+  .badge.ok { background:var(--ok); }
+  .body { padding:14px 16px; flex:1; }
+  .brand { font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--main-d); font-weight:800; }
+  .card h3 { margin:3px 0 4px; font-size:16px; }
+  .meta { color:var(--mut); font-size:13px; margin:2px 0; }
+  .price { margin-top:10px; font-size:19px; font-weight:800; color:var(--main-d); }
+  .acts { display:flex; gap:8px; padding:0 16px 14px; }
+  .acts .btn { flex:1; }
+
+  .avatar { width:54px; height:54px; border-radius:50%; background:var(--main); color:#fff; font-weight:800; font-size:19px; display:grid; place-items:center; margin:16px 16px 0; }
+  .tag { display:inline-block; background:var(--soft); color:var(--main-d); border-radius:12px; padding:2px 10px; margin:3px 4px 0 0; font-size:12px; font-weight:600; }
+  .tag.low { background:#ffe9e5; color:#c9422f; }
+  .tag.none { background:#eef1f3; color:var(--mut); }
+  .stock { margin-top:10px; border-top:1px dashed var(--bd); padding-top:8px; }
+  .empty { grid-column:1/-1; background:#fff; border:2px dashed var(--bd); border-radius:16px; padding:44px; text-align:center; color:var(--mut); }
+  .empty div { font-size:44px; }
+
+  /* atouts */
+  .perks { background:#fff; border-top:1px solid var(--bd); border-bottom:1px solid var(--bd); }
+  .perks div.in { max-width:1200px; margin:0 auto; padding:22px 20px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; }
+  .perk { display:flex; gap:12px; align-items:center; } .perk .i { font-size:30px; }
+  .perk b { display:block; text-transform:uppercase; font-size:13px; letter-spacing:.04em; } .perk span { color:var(--mut); font-size:13px; }
+
+  footer { background:var(--ink); color:#c7dadf; }
+  .foot { max-width:1200px; margin:0 auto; padding:30px 20px; display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:24px; }
+  .foot h4 { color:#fff; margin:0 0 10px; } .foot p, .foot li { font-size:14px; margin:4px 0; } .foot ul { list-style:none; margin:0; padding:0; }
+  .copy { text-align:center; border-top:1px solid #ffffff1f; padding:12px; font-size:13px; }
+  @media (max-width:780px) { .foot { grid-template-columns:1fr 1fr; } .head { flex-wrap:wrap; } .search { order:3; flex-basis:100%; max-width:none; } }
+
+  /* messages + formulaire */
+  #msg { position:fixed; top:14px; right:14px; z-index:50; display:flex; flex-direction:column; gap:8px; }
+  .toast { padding:12px 18px; border-radius:12px; color:#fff; box-shadow:0 8px 24px #0003; max-width:360px; animation:in .2s; }
+  .toast.ok { background:var(--ok); } .toast.err { background:#d64533; }
+  @keyframes in { from { transform:translateX(30px); opacity:0; } }
+  dialog { border:0; border-radius:18px; padding:26px; width:min(540px,94vw); box-shadow:0 20px 60px #0005; }
+  dialog::backdrop { background:#12343b99; backdrop-filter:blur(2px); }
+  dialog h3 { margin:0 0 16px; font-size:20px; color:var(--main-d); }
+  form label { display:block; margin-bottom:12px; font-size:13px; color:var(--mut); font-weight:600; }
+  form label input, form label select, .srow select, .srow input { width:100%; margin-top:4px; padding:10px 12px; border:1.5px solid var(--bd); border-radius:10px; font:inherit; color:var(--ink); outline:none; }
+  form label input:focus, .srow select:focus, .srow input:focus { border-color:var(--main); }
+  form label.chk { display:flex; gap:10px; align-items:center; color:var(--ink); font-size:15px; }
+  form label.chk input { width:auto; margin:0; }
+  .srow { display:flex; gap:6px; margin-bottom:6px; } .srow select { flex:1; margin:0; } .srow input { width:90px; margin:0; }
+  .foot2 { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
+</style>
+</head>
+<body>
+
+<div class="top">🚚 Bienvenue sur <b>PharmaSim</b> — gérez vos clients, médicaments et pharmacies en un seul endroit</div>
+
+<header>
+  <div class="head">
+    <a class="logo" href="/"><span class="ic">💊</span>PharmaSim</a>
+    <div class="search"><input id="q" type="search" placeholder="Rechercher un client, un médicament, une pharmacie…" autocomplete="off"></div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="status">Connexion…</span></div>
+  </div>
+</header>
+<nav><div class="menu" id="menu"></div></nav>
+
+<main>
+  <section class="hero">
+    <div><h1 id="hTitle"></h1><p id="hSub"></p></div>
+    <button class="btn white" id="add"></button>
+  </section>
+  <div class="stats" id="stats"></div>
+  <div class="title"><h2 id="listTitle"></h2><span class="count" id="count"></span></div>
+  <section class="grid" id="grid"></section>
+</main>
+
+<div class="perks"><div class="in">
+  <div class="perk"><span class="i">🗄️</span><div><b>Données MongoDB</b><span>Base PharmaSim, accès direct</span></div></div>
+  <div class="perk"><span class="i">🔗</span><div><b>API REST</b><span>Service web JAX-RS / Jersey</span></div></div>
+  <div class="perk"><span class="i">📦</span><div><b>Suivi des stocks</b><span>Quantités par pharmacie</span></div></div>
+  <div class="perk"><span class="i">✅</span><div><b>Validation</b><span>CIN, téléphone, références</span></div></div>
+</div></div>
+
+<footer>
+  <div class="foot">
+    <div><h4>💊 PharmaSim</h4><p>Application de gestion de parapharmacie : clients, médicaments, pharmacies et stocks.</p></div>
+    <div><h4>Gestion</h4><ul><li>Clients</li><li>Médicaments</li><li>Pharmacies</li><li>Ventes (bientôt)</li></ul></div>
+    <div><h4>Technique</h4><ul><li>Java · Jersey · Grizzly</li><li>MongoDB</li><li>API : <a href="/api/health">/api/health</a></li></ul></div>
+    <div><h4>Projet</h4><ul><li>Service Web</li><li>Tunisie 🇹🇳</li></ul></div>
+  </div>
+  <div class="copy">© 2026 PharmaSim — Projet Service Web</div>
+</footer>
+
+<div id="msg"></div>
+<dialog id="dlg"><h3 id="dlgTitle"></h3><form id="form"></form></dialog>
+
+<script>
+const API = '/api';
+let DATA = {customers:[], medicines:[], pharmacies:[]};
+let cur = 'medicines', q = '';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = v => Number(v || 0).toFixed(3).replace('.', ',') + ' TND TTC';
+const medName = id => (DATA.medicines.find(m => m.id === id) || {}).name || id;
+const initials = n => String(n || '?').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const formIcon = f => ({tablet:'💊', syrup:'🧴', inhaler:'🫁', injection:'💉', cream:'🧴', drops:'💧'}[String(f).toLowerCase()] || '💊');
+const stockTotal = () => DATA.pharmacies.reduce((n, p) => n + (p.medicines_stock || []).reduce((a, s) => a + (s.quantity || 0), 0), 0);
+
+/* ---------- définition des activités ---------- */
+const E = {
+  medicines: {
+    label:'Médicaments', single:'médicament', icon:'💊', sub:'Catalogue des médicaments avec prix et ordonnance',
+    fields:[
+      {k:'name', l:'Nom', req:1}, {k:'category', l:'Catégorie', req:1}, {k:'price', l:'Prix (TND)', t:'number', req:1},
+      {k:'form', l:'Forme (tablet, syrup, inhaler…)'}, {k:'requires_prescription', l:'Nécessite une ordonnance', t:'bool'},
+      {k:'barcode', l:'Code-barres'}, {k:'lab_id', l:'Laboratoire (ex. L001)'}
+    ],
+    card: m => `<article class="card"><div class="thumb">${formIcon(m.form)}${m.requires_prescription ? '<span class="badge">ORDONNANCE</span>' : '<span class="badge ok">LIBRE</span>'}</div>
+      <div class="body"><span class="brand">${esc(m.category)}</span><h3>${esc(m.name)}</h3>
+      <div class="meta">${esc(m.form || '—')} · Réf. ${esc(m.id)}</div><div class="meta">Labo ${esc(m.lab_id || '—')} · ${esc(m.barcode || '')}</div>
+      <div class="price">${fmt(m.price)}</div></div>${acts(m.id)}</article>`
+  },
+  customers: {
+    label:'Clients', single:'client', icon:'👥', sub:'Fichier clients avec CIN, contact et maladies chroniques',
+    fields:[
+      {k:'name', l:'Nom', req:1}, {k:'cin', l:'CIN (8 chiffres)', req:1}, {k:'phone', l:'Téléphone (8 à 15 chiffres)', req:1},
+      {k:'address', l:'Adresse'}, {k:'chronic_diseases', l:'Maladies chroniques (séparées par des virgules)', t:'list'}
+    ],
+    card: c => `<article class="card"><div class="avatar">${esc(initials(c.name))}</div>
+      <div class="body"><span class="brand">Client ${esc(c.id)}</span><h3>${esc(c.name)}</h3>
+      <div class="meta">🪪 CIN ${esc(c.cin)}</div><div class="meta">📞 ${esc(c.phone)}</div><div class="meta">📍 ${esc(c.address || '—')}</div>
+      <div class="stock">${(c.chronic_diseases || []).map(d => `<span class="tag">${esc(d)}</span>`).join('') || '<span class="tag none">Aucune maladie chronique</span>'}</div></div>${acts(c.id)}</article>`
+  },
+  pharmacies: {
+    label:'Pharmacies', single:'pharmacie', icon:'🏥', sub:'Pharmacies partenaires et stock de médicaments',
+    fields:[
+      {k:'name', l:'Nom', req:1}, {k:'address', l:'Adresse', req:1}, {k:'city', l:'Ville', req:1},
+      {k:'phone', l:'Téléphone (8 à 15 chiffres)', req:1}, {k:'medicines_stock', l:'Stock de médicaments', t:'stock'}
+    ],
+    card: p => `<article class="card"><div class="thumb">🏥<span class="badge ok">${esc(p.city)}</span></div>
+      <div class="body"><span class="brand">Pharmacie ${esc(p.id)}</span><h3>${esc(p.name)}</h3>
+      <div class="meta">📍 ${esc(p.address)}</div><div class="meta">📞 ${esc(p.phone)}</div>
+      <div class="stock">${(p.medicines_stock || []).map(s => `<span class="tag ${s.quantity < 10 ? 'low' : ''}">${esc(medName(s.medicine_id))} × ${s.quantity}</span>`).join('') || '<span class="tag none">Stock vide</span>'}</div></div>${acts(p.id)}</article>`
+  }
+};
+const acts = id => `<div class="acts"><button class="btn sm ghost" data-a="edit" data-id="${esc(id)}">Modifier</button><button class="btn sm ghost danger" data-a="del" data-id="${esc(id)}">Supprimer</button></div>`;
+
+/* ---------- API ---------- */
+async function api(method, path, body) {
+  const r = await fetch(API + path, {method, headers: body ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined});
+  if (r.status === 204) return null;
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((j && (j.message || j.error)) || ('Erreur HTTP ' + r.status));
+  return j;
+}
+function toast(text, ok) {
+  const t = document.createElement('div'); t.className = 'toast ' + (ok ? 'ok' : 'err'); t.textContent = text;
+  document.getElementById('msg').appendChild(t); setTimeout(() => t.remove(), ok ? 2500 : 7000);
+}
+async function loadAll() {
+  try {
+    const [c, m, p] = await Promise.all([api('GET','/customers'), api('GET','/medicines'), api('GET','/pharmacies')]);
+    DATA = {customers:c, medicines:m, pharmacies:p};
+    document.getElementById('dot').className = 'dot up'; document.getElementById('status').textContent = 'MongoDB connectée';
+  } catch (e) {
+    document.getElementById('dot').className = 'dot down'; document.getElementById('status').textContent = 'Serveur / MongoDB injoignable';
+    toast(e.message, false);
+  }
+  render();
+}
+
+/* ---------- affichage ---------- */
+function buildMenu() {
+  const m = document.getElementById('menu');
+  m.innerHTML = Object.entries(E).map(([k, e]) => `<button data-t="${k}">${e.icon} ${e.label}</button>`).join('')
+    + '<button disabled title="Disponible quand SaleService / SaleResource seront écrits">🧾 Ventes <em>BIENTÔT</em></button>';
+  m.onclick = ev => { const b = ev.target.closest('button[data-t]'); if (b) go(b.dataset.t); };
+}
+function go(t) { cur = t; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function render() {
+  const e = E[cur];
+  document.querySelectorAll('#menu button[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === cur));
+  document.getElementById('hTitle').textContent = e.icon + ' ' + e.label;
+  document.getElementById('hSub').textContent = e.sub;
+  document.getElementById('add').textContent = '+ Nouveau ' + e.single;
+  document.getElementById('listTitle').textContent = 'Liste des ' + e.label.toLowerCase();
+  document.getElementById('stats').innerHTML = [
+    ['customers','👥',DATA.customers.length,'Clients'], ['medicines','💊',DATA.medicines.length,'Médicaments'],
+    ['pharmacies','🏥',DATA.pharmacies.length,'Pharmacies'], ['pharmacies','📦',stockTotal(),'Unités en stock']
+  ].map(s => `<div class="stat" data-go="${s[0]}"><div class="i">${s[1]}</div><div><b>${s[2]}</b><small>${s[3]}</small></div></div>`).join('');
+  const list = DATA[cur].filter(x => !q || JSON.stringify(x).toLowerCase().includes(q));
+  document.getElementById('count').textContent = list.length + ' résultat' + (list.length > 1 ? 's' : '');
+  document.getElementById('grid').innerHTML = list.length ? list.map(e.card).join('')
+    : `<div class="empty"><div>${e.icon}</div><p>${q ? 'Aucun résultat pour « ' + esc(q) + ' ».' : 'Aucun ' + e.single + ' pour le moment.'}</p></div>`;
+}
+document.getElementById('q').oninput = ev => { q = ev.target.value.trim().toLowerCase(); render(); };
+document.getElementById('add').onclick = () => openForm(cur, null);
+document.getElementById('stats').onclick = ev => { const s = ev.target.closest('[data-go]'); if (s) go(s.dataset.go); };
+document.getElementById('grid').onclick = async ev => {
+  const b = ev.target.closest('button[data-a]'); if (!b) return;
+  const item = DATA[cur].find(x => x.id === b.dataset.id), e = E[cur];
+  if (b.dataset.a === 'edit') openForm(cur, item);
+  else if (confirm(`Supprimer ${e.single} ${item.id} ?`)) {
+    try { await api('DELETE', `/${cur}/${encodeURIComponent(item.id)}`); toast('Supprimé.', true); loadAll(); }
+    catch (err) { toast(err.message, false); }
+  }
+};
+
+/* ---------- formulaire ---------- */
+function stockRow(sel, qty) {
+  return `<div class="srow"><select>${DATA.medicines.map(m => `<option value="${esc(m.id)}" ${m.id === sel ? 'selected' : ''}>${esc(m.name)} (${esc(m.id)})</option>`).join('')}</select>
+    <input type="number" min="0" value="${qty ?? 0}"><button type="button" class="btn sm ghost danger" onclick="this.parentNode.remove()">✕</button></div>`;
+}
+function fieldHTML(f, v) {
+  if (f.t === 'bool') return `<label class="chk"><input type="checkbox" name="${f.k}" ${v ? 'checked' : ''}> ${f.l}</label>`;
+  if (f.t === 'stock') return `<label>${f.l}</label><div id="stock">${(v || []).map(s => stockRow(s.medicine_id, s.quantity)).join('')}</div>
+      <button type="button" class="btn sm ghost" id="addStock" ${DATA.medicines.length ? '' : 'disabled'}>+ Ajouter un médicament</button>`;
+  const val = f.t === 'list' ? (v || []).join(', ') : (v ?? '');
+  return `<label>${f.l}<input name="${f.k}" type="${f.t === 'number' ? 'number' : 'text'}" ${f.t === 'number' ? 'step="0.001" min="0"' : ''} value="${esc(val)}" ${f.req ? 'required' : ''}></label>`;
+}
+function collect(e, form) {
+  const o = {};
+  for (const f of e.fields) {
+    const el = form.elements[f.k];
+    if (f.t === 'bool') o[f.k] = el.checked;
+    else if (f.t === 'number') o[f.k] = parseFloat(el.value) || 0;
+    else if (f.t === 'list') o[f.k] = el.value.split(',').map(s => s.trim()).filter(Boolean);
+    else if (f.t === 'stock') o[f.k] = [...form.querySelectorAll('.srow')].map(r => ({medicine_id:r.querySelector('select').value, quantity:parseInt(r.querySelector('input').value) || 0}));
+    else o[f.k] = el.value.trim();
+  }
+  return o;
+}
+function openForm(name, item) {
+  const e = E[name], dlg = document.getElementById('dlg'), form = document.getElementById('form');
+  document.getElementById('dlgTitle').textContent = item ? `Modifier ${e.single} ${item.id}` : `Nouveau ${e.single}`;
+  form.innerHTML = (item ? '' : '<label>ID (vide = génération automatique)<input name="id"></label>')
+    + e.fields.map(f => fieldHTML(f, item ? item[f.k] : null)).join('')
+    + '<div class="foot2"><button type="button" class="btn ghost" id="cancel">Annuler</button><button class="btn">Enregistrer</button></div>';
+  document.getElementById('cancel').onclick = () => dlg.close();
+  const ab = document.getElementById('addStock'); if (ab) ab.onclick = () => document.getElementById('stock').insertAdjacentHTML('beforeend', stockRow());
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    const body = collect(e, form);
+    try {
+      if (item) await api('PUT', `/${name}/${encodeURIComponent(item.id)}`, body);
+      else { const id = form.elements.id.value.trim(); if (id) body.id = id; await api('POST', '/' + name, body); }
+      dlg.close(); toast('Enregistré.', true); loadAll();
+    } catch (err) { toast(err.message, false); }
+  };
+  dlg.showModal();
+}
+
+buildMenu(); render(); loadAll();
+</script>
+</body>
+</html>
