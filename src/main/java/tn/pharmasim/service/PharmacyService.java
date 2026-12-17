@@ -16,6 +16,7 @@ import tn.pharmasim.model.Pharmacy;
 import tn.pharmasim.model.StockItem;
 import tn.pharmasim.repository.MedicineRepository;
 import tn.pharmasim.repository.PharmacyRepository;
+import tn.pharmasim.repository.SaleRepository;
 import tn.pharmasim.util.IdGenerator;
 import tn.pharmasim.util.MongoErrors;
 
@@ -23,6 +24,7 @@ public class PharmacyService {
 
     private final PharmacyRepository repo = new PharmacyRepository();
     private final MedicineRepository medicineRepo = new MedicineRepository();
+    private final SaleRepository saleRepo = new SaleRepository();
 
     public List<Pharmacy> findAll(String city) {
         return isBlank(city) ? repo.findAll() : repo.findByCity(city);
@@ -58,9 +60,12 @@ public class PharmacyService {
     }
 
     public void delete(String id) {
-        if (!repo.delete(id)) {
-            throw new ApiException(ErrorCode.PHARMACY_NOT_FOUND, "Pharmacie introuvable : " + id);
+        findById(id);
+        if (saleRepo.countByPharmacy(id) > 0) {
+            throw new ApiException(ErrorCode.HAS_DEPENDENCIES,
+                    "Suppression impossible : la pharmacie " + id + " a des ventes");
         }
+        repo.delete(id);
     }
 
     private void validate(Pharmacy p) {

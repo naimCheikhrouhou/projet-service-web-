@@ -12,6 +12,8 @@ import tn.pharmasim.exception.ApiException;
 import tn.pharmasim.exception.ErrorCode;
 import tn.pharmasim.model.Medicine;
 import tn.pharmasim.repository.MedicineRepository;
+import tn.pharmasim.repository.PharmacyRepository;
+import tn.pharmasim.repository.SaleRepository;
 import tn.pharmasim.util.IdGenerator;
 import tn.pharmasim.util.MongoErrors;
 
@@ -21,6 +23,8 @@ public class MedicineService {
             Set.of("tablet", "capsule", "syrup", "inhaler", "injection", "cream", "drops", "other");
 
     private final MedicineRepository repo = new MedicineRepository();
+    private final SaleRepository saleRepo = new SaleRepository();
+    private final PharmacyRepository pharmacyRepo = new PharmacyRepository();
 
     public List<Medicine> findAll(String category) {
         return isBlank(category) ? repo.findAll() : repo.findByCategory(category);
@@ -62,9 +66,12 @@ public class MedicineService {
     }
 
     public void delete(String id) {
-        if (!repo.delete(id)) {
-            throw new ApiException(ErrorCode.MEDICINE_NOT_FOUND, "Médicament introuvable : " + id);
+        findById(id);
+        if (saleRepo.countByMedicine(id) > 0 || pharmacyRepo.countByMedicine(id) > 0) {
+            throw new ApiException(ErrorCode.HAS_DEPENDENCIES,
+                    "Suppression impossible : le médicament " + id + " est utilisé dans des ventes ou des stocks");
         }
+        repo.delete(id);
     }
 
     private void validate(Medicine m) {

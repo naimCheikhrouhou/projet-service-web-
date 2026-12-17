@@ -7,6 +7,7 @@ import static tn.pharmasim.util.Validation.isBlank;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.bson.Document;
 import org.bson.conversions.Bson;
 
 import com.mongodb.client.model.Sorts;
@@ -24,7 +25,7 @@ public class SaleRepository extends BaseRepository<Sale> {
         List<Bson> filters = new ArrayList<>();
         if (!isBlank(customerId)) filters.add(eq("customer_id", customerId));
         if (!isBlank(pharmacyId)) filters.add(eq("pharmacy_id", pharmacyId));
-        Bson filter = filters.isEmpty() ? new org.bson.Document() : and(filters);
+        Bson filter = filters.isEmpty() ? new Document() : and(filters);
         return collection.find(filter).sort(Sorts.descending("date")).into(new ArrayList<>());
     }
 

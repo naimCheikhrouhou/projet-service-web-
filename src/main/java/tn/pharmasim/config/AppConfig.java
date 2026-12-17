@@ -8,6 +8,7 @@ import tn.pharmasim.resource.CustomerResource;
 import tn.pharmasim.resource.HealthResource;
 import tn.pharmasim.resource.MedicineResource;
 import tn.pharmasim.resource.PharmacyResource;
+import tn.pharmasim.resource.SaleResource;
 
 public class AppConfig extends ResourceConfig {
     public AppConfig() {
@@ -17,5 +18,6 @@ public class AppConfig extends ResourceConfig {
         register(CustomerResource.class);
         register(MedicineResource.class);
         register(PharmacyResource.class);
+        register(SaleResource.class);
     }
 }

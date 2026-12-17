@@ -12,12 +12,14 @@ import tn.pharmasim.exception.ApiException;
 import tn.pharmasim.exception.ErrorCode;
 import tn.pharmasim.model.Customer;
 import tn.pharmasim.repository.CustomerRepository;
+import tn.pharmasim.repository.SaleRepository;
 import tn.pharmasim.util.IdGenerator;
 import tn.pharmasim.util.MongoErrors;
 
 public class CustomerService {
 
     private final CustomerRepository repo = new CustomerRepository();
+    private final SaleRepository saleRepo = new SaleRepository();
 
     public List<Customer> findAll() {
         return repo.findAll();
@@ -59,9 +61,12 @@ public class CustomerService {
     }
 
     public void delete(String id) {
-        if (!repo.delete(id)) {
-            throw new ApiException(ErrorCode.CUSTOMER_NOT_FOUND, "Client introuvable : " + id);
+        findById(id);   // 404 si le client n'existe pas
+        if (saleRepo.countByCustomer(id) > 0) {
+            throw new ApiException(ErrorCode.HAS_DEPENDENCIES,
+                    "Suppression impossible : le client " + id + " a des ventes");
         }
+        repo.delete(id);
     }
 
     private void validate(Customer c) {
