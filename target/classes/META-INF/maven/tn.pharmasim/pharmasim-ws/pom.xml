@@ -10,7 +10,7 @@
   <name>pharmasim-ws</name>
 
   <properties>
-	<maven.compiler.release>25</maven.compiler.release>
+	<maven.compiler.release>21</maven.compiler.release>
 	<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 	<jersey.version>3.1.11</jersey.version>
 	<mongo.version>5.5.1</mongo.version>

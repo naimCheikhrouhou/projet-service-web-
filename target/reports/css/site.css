@@ -1,0 +1,47 @@
+/* PharmaSim branded Surefire report refresh */
+:root{--teal:#0aa6a6;--teal-dark:#12383f;--mint:#71dfc7;--coral:#ff725e;--ink:#173940;--muted:#71858a;--line:#dceaea;--surface:#fff;--wash:#f2f8f8;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 10% 0%,rgba(10,166,166,.10),transparent 34rem),var(--wash);color:var(--ink);font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.65}
+.container-top{max-width:1280px!important;width:calc(100% - 44px)!important;margin:34px auto 48px!important;padding:0!important;background:transparent!important}
+#banner{padding:25px 32px 23px;border-radius:20px 20px 0 0;background:linear-gradient(112deg,#079f9c 0%,#16bdb0 55%,#72ddc8 100%);color:#fff;box-shadow:0 12px 30px rgba(7,158,155,.18)}
+#banner h1{margin:0;color:#fff!important;font-size:30px;font-weight:800;letter-spacing:-.04em;text-shadow:0 1px 1px rgba(0,0,0,.06)}
+#breadcrumbs{margin:0 0 30px;padding:12px 28px;border:1px solid rgba(10,166,166,.10);border-radius:0 0 15px 15px;background:#fff;box-shadow:0 5px 16px rgba(18,56,63,.045);color:var(--muted)}
+#breadcrumbs .breadcrumb{margin:0;padding:0;background:transparent}
+#breadcrumbs a{color:#078e91;font-weight:700}
+#bodyColumn{padding:0 10px}
+h1,h2,h3{color:var(--teal-dark);font-weight:800;letter-spacing:-.035em;line-height:1.2}
+#bodyColumn>section>h1{margin:0 0 22px;font-size:32px}
+h2{margin:36px 0 12px!important;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:25px!important}
+h2:after{content:"";display:block;width:54px;height:4px;margin-top:11px;border-radius:9px;background:linear-gradient(90deg,var(--coral),#ffad83)}
+h3{margin:27px 0 13px!important;font-size:20px!important}
+p{color:#61777d}
+a{color:#078f92;text-decoration:none;font-weight:600}
+a:hover{color:#075f65;text-decoration:underline;text-underline-offset:3px}
+#bodyColumn>section>section>p:first-of-type{display:inline-block;margin:0 0 15px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);font-size:13px}
+#bodyColumn>section>section>p:first-of-type a{padding:0 4px}
+.table{width:100%;margin:14px 0 24px!important;border:1px solid var(--line);border-radius:14px;border-collapse:separate!important;border-spacing:0;overflow:hidden;background:#fff;box-shadow:0 5px 18px rgba(18,56,63,.045)}
+.table th{padding:14px 16px!important;border:0!important;border-bottom:1px solid var(--line)!important;background:#eaf7f5!important;color:#17464a;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.045em;vertical-align:middle}
+.table td{padding:13px 16px!important;border:0!important;border-bottom:1px solid #edf3f3!important;color:#36535a;vertical-align:middle}
+.table tr:last-child td{border-bottom:0!important}
+.table-striped tbody tr:nth-child(odd) td,.table-striped tbody tr.a td{background:#fff!important}
+.table-striped tbody tr:nth-child(even) td,.table-striped tbody tr.b td{background:#f7fbfb!important}
+.table tbody tr:hover td{background:#eaf8f6!important}
+/* Highlight the headline test totals as dashboard metrics */
+#Summary .table:first-of-type td{font-size:19px;font-weight:800;color:#087e80;text-align:center}
+#Summary .table:first-of-type th{text-align:center}
+#Package_List .table:first-of-type td{font-weight:650}
+/* Test status chips */
+#tn\.pharmasim .table td:first-child{width:105px;font-size:0}
+#tn\.pharmasim .table td:first-child a{display:inline-flex;align-items:center;justify-content:center;min-width:76px;padding:4px 10px;border-radius:999px;background:#e4f8ee;color:#16814d;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+#Test_Cases .table td:first-child{width:110px;font-size:0}
+#Test_Cases .table td:first-child:after{content:"✓ Passed";display:inline-flex;align-items:center;justify-content:center;min-width:82px;padding:4px 10px;border-radius:999px;background:#e4f8ee;color:#16814d;font-size:12px;font-weight:800;letter-spacing:.02em}
+#Test_Cases .table td:nth-child(2){overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+#Test_Cases h3{padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(100deg,#fff,#effaf8)}
+#bodyColumn br{line-height:1.3}
+footer{margin:0!important;padding:22px 0!important;border:0!important;background:linear-gradient(115deg,#102f37,#16434a)!important;color:#d6e9e8!important}
+footer p{color:#d6e9e8!important}
+footer .builtBy{opacity:.88;filter:brightness(0) invert(1)}
+@media(max-width:767px){.container-top{width:calc(100% - 22px)!important;margin:12px auto 25px!important}#banner{padding:20px 20px}#banner h1{font-size:24px}#breadcrumbs{padding:10px 16px}#bodyColumn{padding:0 2px}#bodyColumn>section>h1{font-size:27px}h2{font-size:22px!important}.table{display:block;overflow-x:auto;white-space:nowrap}.table th,.table td{padding:11px 12px!important}}
+@media(prefers-reduced-motion:no-preference){.table tbody tr{transition:background .18s ease}.table{transition:box-shadow .2s ease}.table:hover{box-shadow:0 9px 25px rgba(18,56,63,.075)}}
+@media print{body{background:#fff}.container-top{width:100%!important;margin:0!important}#banner{background:#fff!important;color:#000!important;box-shadow:none}#banner h1{color:#000!important}.table{box-shadow:none}}
